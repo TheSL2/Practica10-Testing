@@ -13,6 +13,7 @@ Route::apiResource('productos', ProductoController::class);
 Route::get('categorias/{categoria}/productos', [CategoriaController::class, 'productos']);
 
 Route::post('/pedidos', [PedidoController::class, 'store']);
+Route::get('/pedidos/{id}', [PedidoController::class, 'show']);
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login'])->name('login');

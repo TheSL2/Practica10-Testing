@@ -1,10 +1,13 @@
 <script setup>
 import axios from 'axios'
+import { ref } from 'vue'
 import { useCarritoStore } from '../stores/carrito'
-import { useRouter } from 'vue-router'
+import PedidoEstado from '@/components/PedidoEstado.vue'
 
 const carrito = useCarritoStore()
-const router = useRouter()
+
+const compraExitosa = ref(false)
+const idPedidoCreado = ref(null)
 
 const confirmarVaciar = () => {
   if (confirm('¿Estás seguro de que deseas vaciar el carrito?')) {
@@ -14,31 +17,41 @@ const confirmarVaciar = () => {
 
 const finalizarCompra = async () => {
   try {
-    await axios.post('http://localhost:8000/api/pedidos', {
-      items: carrito.items
+    const itemsFormateados = carrito.items.map(item => ({
+      producto_id: item.id,
+      cantidad: item.cantidad,
+      precio_unitario: item.precio
+    }))
+
+    const { data } = await axios.post('http://localhost:8000/api/pedidos', {
+      items: itemsFormateados
     }, {
       headers: {
         Authorization: `Bearer ${localStorage.getItem('token')}`
       }
     })
 
-    alert('¡Compra finalizada con éxito y guardada en el servidor!')
+    idPedidoCreado.value = data.pedido_id
+    compraExitosa.value = true
+    
     carrito.vaciar()
-    router.push('/')
     
   } catch (error) {
     console.error('Error al procesar el pedido:', error)
     alert('Hubo un error al conectar con el servidor. Asegúrate de haber iniciado sesión.')
   }
 }
-
 </script>
 
 <template>
   <div class="cart-container">
     <h2>Resumen de tu Carrito</h2>
 
-    <div v-if="carrito.items.length === 0" class="empty-cart">
+    <div v-if="compraExitosa">
+      <PedidoEstado :pedidoId="idPedidoCreado" />
+    </div>
+
+    <div v-else-if="carrito.items.length === 0" class="empty-cart">
       <p>Tu carrito está vacío actualmente.</p>
       <router-link to="/catalogo" class="btn-back">Ir al Catálogo</router-link>
     </div>
@@ -73,7 +86,6 @@ const finalizarCompra = async () => {
     </div>
   </div>
 </template>
-
 <style scoped>
 .cart-container { max-width: 800px; margin: 40px auto; padding: 20px; font-family: sans-serif; }
 h2 { color: #1e293b; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; }

@@ -2,15 +2,17 @@
 import { ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { useCarritoStore } from '@/stores/carrito'
 import axios from 'axios'
 
 import FiltrosPanel from '../components/FiltrosPanel.vue'
 import PaginacionNav from '../components/PaginacionNav.vue'
 
 const auth = useAuthStore()
-
+const carrito = useCarritoStore()
 const route = useRoute()
 const router = useRouter()
+
 
 const categorias = ref([])
 const productos = ref([])
@@ -173,7 +175,7 @@ watch(
               <p class="stock">Stock: {{ prod.stock }} u</p>
               
               <div class="acciones-card">
-                <button class="btn-cart">🛒 Añadir al Carrito</button>
+                <button class="btn-cart" @click="carrito.agregar(prod)">🛒 Añadir al Carrito</button>
               </div>
             </div>
           </div>

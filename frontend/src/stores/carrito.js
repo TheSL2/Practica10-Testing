@@ -16,6 +16,7 @@ export const useCarritoStore = defineStore('carrito', {
 
   actions: {
     agregar(producto) {
+      console.log("Producto recibido en el carrito:", producto)
       const existe = this.items.find(item => item.id === producto.id)
       if (existe) {
         existe.cantidad++
